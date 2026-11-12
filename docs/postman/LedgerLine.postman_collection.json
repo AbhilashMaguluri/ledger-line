@@ -1,0 +1,923 @@
+{
+  "info": {
+    "name": "LedgerLine Core Banking API",
+    "_postman_id": "b1e626e2-2cb5-45fa-8f5c-8973617e94df",
+    "description": "Postman Collection for LedgerLine Core Banking & Financial Ledger Platform, covering Authentication, RBAC, Customer Accounts, Deposits, and Admin Endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "depositId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "withdrawalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transferId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recipientAccountId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Public health check endpoint returning service status and timestamp."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('customerToken', jsonData.data.token);",
+                  "    if (jsonData.data.account && jsonData.data.account.id) {",
+                  "        pm.collectionVariables.set('customerAccountId', jsonData.data.account.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@ledgerline.com\",\n  \"password\": \"StrongPass123!\",\n  \"fullName\": \"Jane Customer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Public self-registration creating customer user and active default account with ₹0.00 balance."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('customerToken', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@ledgerline.com\",\n  \"password\": \"StrongPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Customer login returning JWT bearer token."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('adminToken', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ledgerline.com\",\n  \"password\": \"change_this_secure_admin_password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Administrator login returning JWT bearer token."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Rate Limit Exceeded (429)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"spammer@ledgerline.com\",\n  \"password\": \"SpamPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Expects 429 Too Many Requests when endpoint call limit (e.g. 10 requests / 60s) is exceeded. Returns standard X-RateLimit-* and Retry-After headers."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Get My Account (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/my-account",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "my-account"]
+            },
+            "description": "Returns primary account details for authenticated customer."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account by ID (Owner)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{customerAccountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "{{customerAccountId}}"]
+            },
+            "description": "Returns account details when the caller is the owner."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account by ID (Admin Bypass)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{customerAccountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "{{customerAccountId}}"]
+            },
+            "description": "Administrator can view any customer account by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Cross-Account Ownership Violation (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/00000000-0000-0000-0000-000000000001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "00000000-0000-0000-0000-000000000001"]
+            },
+            "description": "Expects 403 Forbidden or 404 Not Found if customer attempts to access another user's account."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Unauthenticated Access (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/my-account",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "my-account"]
+            },
+            "description": "Expects 401 Unauthorized when accessing protected endpoint without token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Deposits",
+      "item": [
+        {
+          "name": "Submit Deposit Request (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('depositId', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{customerAccountId}}\",\n  \"amount\": 5000.00,\n  \"currency\": \"INR\",\n  \"externalReference\": \"UPI-REF-12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/deposits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "deposits"]
+            },
+            "description": "Customer submits a simulated deposit request in PENDING status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Deposits (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/deposits/my-deposits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "deposits", "my-deposits"]
+            },
+            "description": "Returns all deposit requests submitted by the authenticated customer."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Deposit by ID (Customer / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/deposits/{{depositId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "deposits", "{{depositId}}"]
+            },
+            "description": "Returns specific deposit details with ownership validation."
+          },
+          "response": []
+        },
+        {
+          "name": "List Pending Deposits (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deposits/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deposits", "pending"]
+            },
+            "description": "Administrative query returning all deposit requests awaiting review."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Deposits (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deposits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deposits"]
+            },
+            "description": "Administrative query returning all deposits across the platform."
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Deposit (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deposits/{{depositId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deposits", "{{depositId}}", "approve"]
+            },
+            "description": "Admin approves deposit. Credits customer account, creates financial transaction, and double-entry ledger entries against SYSTEM_SETTLEMENT."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Deposit (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejectionReason\": \"Invalid transaction reference / unverified funds\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deposits/{{depositId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deposits", "{{depositId}}", "reject"]
+            },
+            "description": "Admin rejects deposit. Marks deposit REJECTED with zero balance impact and zero ledger entries."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Customer Attempting Approval (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/deposits/{{depositId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "deposits", "{{depositId}}", "approve"]
+            },
+            "description": "Expects 403 Forbidden when a regular customer attempts to approve a deposit."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Invalid Deposit Amount (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{customerAccountId}}\",\n  \"amount\": -100.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/deposits",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "deposits"]
+            },
+            "description": "Expects 400 Bad Request when deposit amount is negative or zero."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Withdrawals",
+      "item": [
+        {
+          "name": "Execute Instant Withdrawal (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('withdrawalId', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{customerAccountId}}\",\n  \"amount\": 2000.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals"]
+            },
+            "description": "Customer submits an instant withdrawal request. Processed immediately with row-locking and balanced ledger posting."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Withdrawals (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals/my-withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals", "my-withdrawals"]
+            },
+            "description": "Returns all withdrawals executed by the authenticated customer."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Withdrawal by ID (Customer / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals/{{withdrawalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals", "{{withdrawalId}}"]
+            },
+            "description": "Returns specific withdrawal details with ownership verification."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Insufficient Balance Withdrawal (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{customerAccountId}}\",\n  \"amount\": 99999999.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals"]
+            },
+            "description": "Expects 400 Bad Request when withdrawal amount exceeds available account balance."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Invalid Non-Positive Withdrawal Amount (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{customerAccountId}}\",\n  \"amount\": -100.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals"]
+            },
+            "description": "Expects 400 Bad Request when withdrawal amount is negative or zero."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Cross-Account Withdrawal Violation (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"00000000-0000-0000-0000-000000000001\",\n  \"amount\": 500.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "withdrawals"]
+            },
+            "description": "Expects 403 Forbidden when customer attempts to withdraw from an account they do not own."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Execute Internal Transfer (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('transferId', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccountId\": \"{{customerAccountId}}\",\n  \"destinationAccountId\": \"{{recipientAccountId}}\",\n  \"amount\": 1500.00,\n  \"currency\": \"INR\",\n  \"description\": \"Payment for services\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Customer transfers money to another customer account with deterministic locking, zero-overdraft balance validation, and idempotency protection."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Transfers (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/my-transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers", "my-transfers"]
+            },
+            "description": "Returns all transfer transactions where the authenticated customer is either the sender or receiver."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Transfer by ID (Customer / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/{{transferId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers", "{{transferId}}"]
+            },
+            "description": "Returns transfer details with account ownership validation."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Insufficient Balance Transfer (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccountId\": \"{{customerAccountId}}\",\n  \"destinationAccountId\": \"{{recipientAccountId}}\",\n  \"amount\": 99999999.00,\n  \"currency\": \"INR\",\n  \"description\": \"Overdraft transfer attempt\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Expects 400 Bad Request when transfer amount exceeds available source account balance."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Transfer to Same Account (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccountId\": \"{{customerAccountId}}\",\n  \"destinationAccountId\": \"{{customerAccountId}}\",\n  \"amount\": 100.00,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Expects 400 Bad Request when attempting to transfer money to the same account."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Administrative endpoint returning all registered users."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Accounts (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "accounts"]
+            },
+            "description": "Administrative endpoint returning all accounts across system."
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Test: Customer Accessing Admin Endpoint (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Expects 403 Forbidden when a customer attempts to call an admin endpoint."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,3 @@
-
-/docs/
-
-
-/editor/
-
-
-/AGENTS.md
-/agent.md
-/fe.md
-
 # Environment variables
 .env
 *.env.local
@@ -16,6 +5,10 @@
 # Maven build output
 target/
 *.class
+
+# Node and frontend build output
+frontend/dist/
+frontend/node_modules/
 
 # IDE and Editor files
 .idea/
@@ -26,11 +19,16 @@ target/
 .classpath
 
 # Internal AI tooling, agent instructions, and temporary planning artifacts
+AGENTS.md
 agents.md
+agent.md
+fe.md
+FRONTEND_UIUX.md
 SKILLS.md
 skills.md
 CLAUDE.md
 GEMINI.md
 COPILOT.md
+/editor/
 antigravity/
 scratch/
