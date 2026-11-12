@@ -1,0 +1,36 @@
+
+/docs/
+
+
+/editor/
+
+
+/AGENTS.md
+/agent.md
+/fe.md
+
+# Environment variables
+.env
+*.env.local
+
+# Maven build output
+target/
+*.class
+
+# IDE and Editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Internal AI tooling, agent instructions, and temporary planning artifacts
+agents.md
+SKILLS.md
+skills.md
+CLAUDE.md
+GEMINI.md
+COPILOT.md
+antigravity/
+scratch/
