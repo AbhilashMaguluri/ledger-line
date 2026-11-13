@@ -9,7 +9,7 @@ COPY .mvn .mvn
 COPY pom.xml .
 
 # Download dependencies offline (cached layer)
-RUN chmod +x ./mvnw && ./mvnw dependency:go-offline -B || true
+RUN sed -i 's/\r$//' mvnw && chmod +x ./mvnw && ./mvnw dependency:go-offline -B || true
 
 # Copy application source and build production artifact
 COPY src src
@@ -28,10 +28,11 @@ RUN chown -R ledgeruser:ledgergroup /app
 
 USER ledgeruser
 
+ENV PORT=8080
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget -q --spider http://localhost:8080/actuator/health/liveness || exit 1
+  CMD wget -q --spider http://localhost:${PORT:-8080}/actuator/health/liveness || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
 

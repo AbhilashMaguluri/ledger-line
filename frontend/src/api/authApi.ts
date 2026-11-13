@@ -31,10 +31,9 @@ export const authApi = {
   },
 
   async checkHealth(): Promise<{ status: string; service?: string; timestamp?: string }> {
-    const res = await fetch('/api/health');
-    if (!res.ok) {
-      throw new Error(`Health check returned HTTP ${res.status}`);
-    }
-    return res.json();
+    return apiClient<{ status: string; service?: string; timestamp?: string }>('/api/health', {
+      method: 'GET',
+      requiresAuth: false,
+    });
   },
 };

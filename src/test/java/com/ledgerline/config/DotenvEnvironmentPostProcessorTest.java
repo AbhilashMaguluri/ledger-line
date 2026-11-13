@@ -36,5 +36,23 @@ class DotenvEnvironmentPostProcessorTest {
             }
         }
     }
+
+    @Test
+    void postProcessEnvironment_parsesRedissUrl() {
+        DotenvEnvironmentPostProcessor processor = new DotenvEnvironmentPostProcessor();
+        ConfigurableEnvironment environment = new StandardEnvironment();
+        environment.getSystemProperties().put("REDIS_URL", "rediss://default:upstashSecretPass123@us1-quick-koala-12345.upstash.io:6379");
+
+        try {
+            processor.postProcessEnvironment(environment, new SpringApplication());
+
+            assertEquals("us1-quick-koala-12345.upstash.io", environment.getProperty("spring.data.redis.host"));
+            assertEquals("6379", environment.getProperty("spring.data.redis.port"));
+            assertEquals("upstashSecretPass123", environment.getProperty("spring.data.redis.password"));
+            assertEquals("true", environment.getProperty("spring.data.redis.ssl.enabled"));
+        } finally {
+            environment.getSystemProperties().remove("REDIS_URL");
+        }
+    }
 }
 

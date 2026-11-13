@@ -26,6 +26,11 @@ public class DotenvEnvironmentPostProcessor implements EnvironmentPostProcessor 
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        loadDotenvIfPresent(environment);
+        configureCloudRedisIfPresent(environment);
+    }
+
+    private void loadDotenvIfPresent(ConfigurableEnvironment environment) {
         File envFile = new File(".env");
         if (!envFile.exists() || !envFile.isFile()) {
             return;
@@ -65,6 +70,44 @@ public class DotenvEnvironmentPostProcessor implements EnvironmentPostProcessor 
             }
         } catch (IOException e) {
             log.warn("Failed to read local .env file: {}", e.getMessage());
+        }
+    }
+
+    private void configureCloudRedisIfPresent(ConfigurableEnvironment environment) {
+        String redisUrl = environment.getProperty("REDIS_URL");
+        if (redisUrl == null || redisUrl.isBlank()) {
+            return;
+        }
+
+        try {
+            java.net.URI uri = java.net.URI.create(redisUrl);
+            Map<String, Object> redisProps = new HashMap<>();
+            redisProps.put("spring.data.redis.url", redisUrl);
+
+            if ("rediss".equalsIgnoreCase(uri.getScheme())) {
+                redisProps.put("spring.data.redis.ssl.enabled", "true");
+            }
+
+            if (uri.getHost() != null) {
+                redisProps.put("spring.data.redis.host", uri.getHost());
+            }
+
+            if (uri.getPort() != -1) {
+                redisProps.put("spring.data.redis.port", String.valueOf(uri.getPort()));
+            }
+
+            if (uri.getUserInfo() != null) {
+                String userInfo = uri.getUserInfo();
+                int colonIdx = userInfo.indexOf(':');
+                String password = colonIdx >= 0 ? userInfo.substring(colonIdx + 1) : userInfo;
+                redisProps.put("spring.data.redis.password", password);
+            }
+
+            environment.getPropertySources().addFirst(new MapPropertySource("cloudRedisProperties", redisProps));
+            log.info("Configured Cloud Redis connection from REDIS_URL ({}:{}, ssl={})",
+                    uri.getHost(), uri.getPort() != -1 ? uri.getPort() : 6379, "rediss".equalsIgnoreCase(uri.getScheme()));
+        } catch (Exception e) {
+            log.warn("Failed to parse REDIS_URL [{}]: {}", redisUrl, e.getMessage());
         }
     }
 }

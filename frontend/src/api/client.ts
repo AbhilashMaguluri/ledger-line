@@ -1,6 +1,7 @@
 import type { ApiResponse } from '../types/api';
 
 const TOKEN_KEY = 'ledgerline_token';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -36,8 +37,9 @@ export async function apiClient<T>(
     }
   }
 
-  // Ensure leading slash
-  const url = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  // Ensure leading slash and prepend optional API base URL for cloud deployment
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = API_BASE_URL ? `${API_BASE_URL}${cleanEndpoint}` : cleanEndpoint;
 
   try {
     const response = await fetch(url, {

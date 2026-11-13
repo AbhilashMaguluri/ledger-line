@@ -18,7 +18,6 @@ frontend/node_modules/
 .project
 .classpath
 
-# Internal AI tooling, agent instructions, and temporary planning artifacts
 AGENTS.md
 agents.md
 agent.md
@@ -32,3 +31,4 @@ COPILOT.md
 /editor/
 antigravity/
 scratch/
+scripts/
